@@ -2,7 +2,7 @@
 
 PNPM ?= pnpm
 
-.PHONY: help install fmt fmt-check lint test test-unit test-integration build ci clean dev supabase-start secrets-github
+.PHONY: help install fmt fmt-check lint test test-unit test-integration build ci clean dev dev-all supabase-start secrets-github
 
 help:
 	@echo "Clawpid — common tasks"
@@ -18,6 +18,7 @@ help:
 	@echo "  make ci               fmt-check, lint, test, build"
 	@echo "  make clean            Remove .next and coverage"
 	@echo "  make dev              next dev (turbopack)"
+	@echo "  make dev-all          Local Supabase + next dev (single command)"
 	@echo "  make supabase-start   Local Supabase via dlx CLI"
 	@echo "  make secrets-github   Push .env.local keys to GitHub Actions secrets (gh CLI)"
 
@@ -52,6 +53,9 @@ clean:
 
 dev:
 	$(PNPM) dev
+
+dev-all:
+	$(PNPM) run dev:all
 
 supabase-start:
 	$(PNPM) run supabase -- start

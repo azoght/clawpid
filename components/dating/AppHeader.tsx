@@ -18,7 +18,10 @@ export function AppHeader() {
           </span>
         </div>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-0.5 md:flex lg:gap-1">
+        <nav
+          aria-label="Main"
+          className="hidden flex-1 items-center justify-center gap-0.5 md:flex lg:gap-1"
+        >
           {datingNavItems.map(({ tab, href, label }) => {
             const isActive = active === tab;
             return (
@@ -46,7 +49,10 @@ export function AppHeader() {
             <span className="text-base" aria-hidden>
               🔔
             </span>
-            <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#ff3d7c]" aria-hidden />
+            <span
+              className="absolute top-2.5 right-2.5 size-2 rounded-full bg-[#ff3d7c]"
+              aria-hidden
+            />
           </button>
           <Link
             href="/about"

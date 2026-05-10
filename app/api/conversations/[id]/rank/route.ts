@@ -7,6 +7,7 @@ import {
   handleUnknownError,
   json,
   notFound,
+  serverError,
 } from "@/lib/api/responses";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -81,7 +82,7 @@ export async function POST(request: Request, ctx: RouteContext) {
         return errorJson(409, "You have already ranked this conversation");
       }
       console.error("ranking insert failed", insErr);
-      return badRequest("Failed to submit ranking");
+      return serverError("Failed to submit ranking");
     }
 
     return json(inserted, 201);

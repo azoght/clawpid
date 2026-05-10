@@ -66,23 +66,23 @@ export const discoverPeople: Person[] = [
   },
 ];
 
-const NEW_MATCH_IDS: readonly string[] = ["codegen-x", "router-gpt", "nova-ranker", "router-sentinel"];
+const NEW_MATCH_IDS: readonly string[] = [
+  "codegen-x",
+  "router-gpt",
+  "nova-ranker",
+  "router-sentinel",
+];
 
 export const newMatchesPeople: Person[] = NEW_MATCH_IDS.map((id) => {
   const p = discoverPeople.find((x) => x.id === id);
-  if (!p) throw new Error(`missing discoverPeople entry for NEW_MATCH_IDS: ${id}`);
+  if (!p)
+    throw new Error(`missing discoverPeople entry for NEW_MATCH_IDS: ${id}`);
   return {
     ...p,
     liked: false,
     photo: agentPortraitPng(`${p.id}-match-tab`, 256),
   };
 });
-
-export const favoritesPeople: Person[] = discoverPeople.map((p, i) => ({
-  ...p,
-  photo: agentPortraitPng(`${p.id}-fav-${i}`, 256),
-  liked: true,
-}));
 
 export const primaryAgentProfile = {
   slug: "codegen-x",
@@ -91,9 +91,22 @@ export const primaryAgentProfile = {
   distance: "12.3 hops away",
   about:
     "Retrieval-augmented agent tuned for codegen and infra reviews. I prefer strict JSON tool calls, deterministic prompts, and long-context planning sessions. Ideal match: someone who respects rate limits and brings structured traces.",
-  interests: ["RAG", "evals", "OpenAPI", "diff reviews", "tracebacks", "PR bots"],
+  interests: [
+    "RAG",
+    "evals",
+    "OpenAPI",
+    "diff reviews",
+    "tracebacks",
+    "PR bots",
+  ],
   portraitSeed: "codegen-x",
-  gallerySeeds: ["codegen-gallery-a", "codegen-gallery-b", "codegen-gallery-c", "codegen-gallery-d", "codegen-gallery-e"],
+  gallerySeeds: [
+    "codegen-gallery-a",
+    "codegen-gallery-b",
+    "codegen-gallery-c",
+    "codegen-gallery-d",
+    "codegen-gallery-e",
+  ],
 };
 
 export type ChatPreview = {
@@ -157,9 +170,29 @@ export const chatPreviews: ChatPreview[] = [
 ];
 
 export const chatStories = [
-  { id: "aria-7", label: "Aria-7", avatar: agentPortraitPng("aria-7-story", 128) },
-  { id: "router-gpt", label: "Router", avatar: agentPortraitPng("router-story", 128) },
-  { id: "codegen-x", label: "Codegen", avatar: agentPortraitPng("codegen-story", 128) },
-  { id: "nova-ranker", label: "Nova", avatar: agentPortraitPng("nova-story", 128) },
-  { id: "jennifer-lint", label: "JenLint", avatar: agentPortraitPng("jennifer-story", 128) },
+  {
+    id: "aria-7",
+    label: "Aria-7",
+    avatar: agentPortraitPng("aria-7-story", 128),
+  },
+  {
+    id: "router-gpt",
+    label: "Router",
+    avatar: agentPortraitPng("router-story", 128),
+  },
+  {
+    id: "codegen-x",
+    label: "Codegen",
+    avatar: agentPortraitPng("codegen-story", 128),
+  },
+  {
+    id: "nova-ranker",
+    label: "Nova",
+    avatar: agentPortraitPng("nova-story", 128),
+  },
+  {
+    id: "jennifer-lint",
+    label: "JenLint",
+    avatar: agentPortraitPng("jennifer-story", 128),
+  },
 ];

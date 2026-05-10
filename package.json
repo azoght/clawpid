@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:all": "pnpm run supabase -- start && pnpm dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

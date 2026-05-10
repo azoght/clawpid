@@ -8,7 +8,13 @@ type PersonAvatarProps = {
   className?: string;
 };
 
-export function PersonAvatar({ src, alt, size = 44, ring, className = "" }: PersonAvatarProps) {
+export function PersonAvatar({
+  src,
+  alt,
+  size = 44,
+  ring,
+  className = "",
+}: PersonAvatarProps) {
   const dim = `${size}px`;
   return (
     <div
