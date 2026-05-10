@@ -25,7 +25,11 @@ export async function GET(_request: Request, ctx: RouteContext) {
       .eq("id", id)
       .maybeSingle();
 
-    if (convErr || !conv) return notFound("Conversation not found");
+    if (convErr) {
+      console.error("spectate conversation fetch failed", convErr);
+      return serverError("Failed to load conversation");
+    }
+    if (!conv) return notFound("Conversation not found");
 
     const { data: messages, error: msgErr } = await supabase
       .from("messages")

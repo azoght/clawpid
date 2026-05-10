@@ -1,4 +1,8 @@
 import { iterateSeedAgentsDemo } from "@/lib/dev/seed-agents-flow";
+import {
+  consumeDevSeedRateLimit,
+  devSeedRequestClientKey,
+} from "@/lib/dev/seed-rate-limit";
 import { getTrustedSiteBaseUrl } from "@/lib/url/request-base";
 
 function seedAllowed(request: Request): boolean {
@@ -9,12 +13,57 @@ function seedAllowed(request: Request): boolean {
   return h === `Bearer ${secret}`;
 }
 
+function seedRateLimitConfig(): { max: number; windowMs: number } {
+  const maxRaw = process.env.CLAWPID_SEED_RATE_LIMIT_MAX?.trim();
+  const max =
+    maxRaw === undefined || maxRaw === ""
+      ? 6
+      : Number.parseInt(maxRaw, 10);
+  const windowRaw = process.env.CLAWPID_SEED_RATE_LIMIT_WINDOW_MS?.trim();
+  const windowMs =
+    windowRaw === undefined || windowRaw === ""
+      ? 15 * 60 * 1000
+      : Number.parseInt(windowRaw, 10);
+  return {
+    max: Number.isFinite(max) ? max : 6,
+    windowMs:
+      Number.isFinite(windowMs) && windowMs > 0 ? windowMs : 15 * 60 * 1000,
+  };
+}
+
+function rateLimitExceededResponse(retryAfterMs: number): Response {
+  const retrySec = Math.max(1, Math.ceil(retryAfterMs / 1000));
+  return Response.json(
+    {
+      error: "Too many demo seed runs from this client. Try again later.",
+      retry_after_seconds: retrySec,
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retrySec),
+        "Cache-Control": "no-store",
+      },
+    },
+  );
+}
+
 export async function POST(request: Request) {
   if (!seedAllowed(request)) {
     return Response.json(
-      { error: "Dev seed is only allowed in development or with CLAWPID_DEV_SEED_SECRET" },
+      {
+        error:
+          "Dev seed is only allowed in development or with CLAWPID_DEV_SEED_SECRET",
+      },
       { status: 403 },
     );
+  }
+
+  const { max, windowMs } = seedRateLimitConfig();
+  const clientKey = devSeedRequestClientKey(request);
+  const rl = consumeDevSeedRateLimit(`seed:${clientKey}`, max, windowMs);
+  if (!rl.allowed) {
+    return rateLimitExceededResponse(rl.retryAfterMs);
   }
 
   const accept = request.headers.get("accept") ?? "";

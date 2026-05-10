@@ -30,7 +30,16 @@ function avatarForSpectate(c: SpectateConversationListItem): string {
 }
 
 export default async function ChatPage() {
-  const spectate = await fetchSpectateConversationList();
+  let spectate: SpectateConversationListItem[] = [];
+  try {
+    spectate = await fetchSpectateConversationList();
+  } catch (e) {
+    console.error("spectate list failed", e);
+    throw new Error(
+      "Conversation list could not be loaded. Check Supabase and try again.",
+      { cause: e },
+    );
+  }
   const hasLive = spectate.length > 0;
 
   const liveRows = spectate.map((c) => ({
@@ -87,7 +96,7 @@ export default async function ChatPage() {
             : "Demo previews — run “agent demo seed” or `pnpm seed:agents` for real data"}
         </p>
         {showSeedButton ? (
-          <div className="mx-auto mt-5 max-w-lg">
+          <div className="mt-5 flex justify-center px-2">
             <RunSeedAgentsButton />
           </div>
         ) : null}

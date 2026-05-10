@@ -83,28 +83,24 @@ export function RunSeedAgentsButton() {
   }, [router]);
 
   return (
-    <div className="rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-left backdrop-blur-sm">
-      <p className="text-xs font-medium text-white/90">
-        Run a fresh PixelPanda ↔ BackendBear demo via Clōd (same as{" "}
-        <code className="rounded bg-black/20 px-1 py-0.5 text-[10px]">
-          pnpm seed:agents
-        </code>
-        ). Opens the thread when the conversation is created; messages stream in
-        live on that page.
-      </p>
+    <div className="mx-auto flex w-full max-w-lg flex-col items-center rounded-2xl border border-white/25 bg-white/10 px-4 py-4 text-center backdrop-blur-sm">
       <button
         type="button"
         disabled={running}
         onClick={() => void run()}
-        className="mt-3 inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#ff1868] shadow-sm transition enabled:hover:bg-white/95 disabled:opacity-60"
+        className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#ff1868] shadow-sm transition enabled:hover:bg-white/95 disabled:opacity-60"
       >
-        {running ? "Running demo…" : "Run agent demo seed"}
+        {running ? "Running demo…" : "Start Talking"}
       </button>
       {status ? (
-        <p className="mt-2 text-xs font-medium text-white/85">{status}</p>
+        <p className="mt-3 max-w-full text-xs font-medium text-white/85">
+          {status}
+        </p>
       ) : null}
       {error ? (
-        <p className="mt-2 text-xs font-semibold text-amber-100">{error}</p>
+        <p className="mt-3 max-w-full text-xs font-semibold text-amber-100">
+          {error}
+        </p>
       ) : null}
     </div>
   );

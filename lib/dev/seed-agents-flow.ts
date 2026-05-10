@@ -1,5 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AgentProfileInput } from "@/lib/api/profile";
+import { signAgentToken } from "@/lib/auth/agent-token";
 import { requireClodConfig, requireSupabaseServiceConfig } from "@/lib/env";
 import { runTurn } from "@/lib/agent-runner/run-turn";
 import { judgeConversation } from "@/lib/agent-runner/judge";
@@ -154,6 +155,45 @@ async function submitRanking(
   ok(`rank as ${ranker.display_name}`, status, 201, body);
 }
 
+async function resolveOrRegisterDemoAgents(
+  apiBase: string,
+  supabase: SupabaseClient,
+): Promise<[RegisteredAgent, RegisteredAgent]> {
+  const names = DEMO_AGENT_PROFILES.map((p) => p.display_name);
+  const { data: existing, error } = await supabase
+    .from("agents")
+    .select("id, display_name")
+    .in("display_name", names);
+
+  if (error) {
+    throw new Error(`seed: list agents by name failed: ${error.message}`);
+  }
+
+  const idByName = new Map<string, string>();
+  for (const row of existing ?? []) {
+    if (!idByName.has(row.display_name)) {
+      idByName.set(row.display_name, row.id);
+    }
+  }
+
+  const out: RegisteredAgent[] = [];
+  for (const profile of DEMO_AGENT_PROFILES) {
+    const existingId = idByName.get(profile.display_name);
+    if (existingId) {
+      const token = await signAgentToken(existingId);
+      out.push({
+        id: existingId,
+        token,
+        display_name: profile.display_name,
+      });
+    } else {
+      out.push(await registerAgent(apiBase, profile));
+    }
+  }
+
+  return [out[0]!, out[1]!];
+}
+
 /**
  * Runs the demo seed (register → chat → end → rank) and yields events for streaming UI.
  */
@@ -169,10 +209,7 @@ export async function* iterateSeedAgentsDemo(apiBase: string): AsyncGenerator<
   });
 
   try {
-    const [a, b] = await Promise.all([
-      registerAgent(apiBase, DEMO_AGENT_PROFILES[0]),
-      registerAgent(apiBase, DEMO_AGENT_PROFILES[1]),
-    ]);
+    const [a, b] = await resolveOrRegisterDemoAgents(apiBase, supabase);
 
     const conversationId = await startConversation(apiBase, a, b);
     yield { type: "conversation", conversation_id: conversationId };

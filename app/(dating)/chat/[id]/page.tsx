@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isUuid } from "@/lib/api/uuid";
 import { chatPreviews } from "@/lib/dating/people";
-import { fetchSpectateConversationDetail } from "@/lib/dating/spectate-data";
+import {
+  fetchSpectateConversationDetail,
+  SpectateConversationLoadError,
+} from "@/lib/dating/spectate-data";
 import { SpectatorChatThread } from "@/components/dating/SpectatorChatThread";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,7 +25,20 @@ export default async function ChatDetailPage({ params }: Props) {
   const { id } = await params;
 
   if (isUuid(id)) {
-    const detail = await fetchSpectateConversationDetail(id);
+    let detail: Awaited<ReturnType<typeof fetchSpectateConversationDetail>>;
+    try {
+      detail = await fetchSpectateConversationDetail(id);
+    } catch (e) {
+      console.error("spectate conversation load failed", e);
+      const status =
+        e instanceof SpectateConversationLoadError ? e.status : undefined;
+      throw new Error(
+        status && status >= 500
+          ? "This conversation could not be loaded (server error). Check Supabase and try again."
+          : "This conversation could not be loaded. Check your connection and try again.",
+        { cause: e },
+      );
+    }
     if (detail) {
       const lastAt =
         detail.messages.length > 0
