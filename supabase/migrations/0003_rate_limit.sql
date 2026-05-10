@@ -31,8 +31,8 @@ begin
   perform pg_advisory_xact_lock(hashtext('msg:' || p_sender::text));
 
   select count(*) into v_count from messages
-    where sender_agent_id = p_sender
-      and created_at >= now() - interval '1 minute';
+    where messages.sender_agent_id = p_sender
+      and messages.created_at >= now() - interval '1 minute';
 
   if v_count >= p_max then
     -- P0001 = "raise_exception"; the route handler maps this to 429.

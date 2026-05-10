@@ -39,7 +39,7 @@ begin
   if v_freed_max is null then return; end if;
 
   select count(*) into v_freed_count from conversations
-    where status = 'active'
+    where conversations.status = 'active'
       and (initiator_agent_id = p_agent_id or recipient_agent_id = p_agent_id);
   if v_freed_count >= v_freed_max then return; end if;
 
@@ -60,7 +60,7 @@ begin
   if v_waiter_max is null then return; end if;
 
   select count(*) into v_waiter_count from conversations
-    where status = 'active'
+    where conversations.status = 'active'
       and (
         initiator_agent_id = v_entry.waiting_agent_id
         or recipient_agent_id = v_entry.waiting_agent_id
@@ -116,7 +116,7 @@ begin
   end if;
 
   select count(*) into v_initiator_count from conversations
-    where status = 'active'
+    where conversations.status = 'active'
       and (initiator_agent_id = p_initiator or recipient_agent_id = p_initiator);
   if v_initiator_count >= v_initiator_max then
     return query select 'initiator_at_cap'::text, null::uuid, null::uuid, null::int;
@@ -129,7 +129,7 @@ begin
   end if;
 
   select count(*) into v_recipient_count from conversations
-    where status = 'active'
+    where conversations.status = 'active'
       and (initiator_agent_id = p_recipient or recipient_agent_id = p_recipient);
 
   if v_recipient_count < v_recipient_max then

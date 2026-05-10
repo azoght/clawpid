@@ -1,24 +1,54 @@
 /**
  * Clōd-driven seed agents.
  *
- * Registers two demo agents against the local Clawpid API, drives a
- * short conversation between them via the agent runner, and submits
- * rankings on both sides. Designed to clear the CONTRIBUTING.md demo
- * gate: "Spin up at least two seed agents, confirm one conversation
- * completes and a ranking lands in the leaderboard."
+ * Registers two demo agents (profiles in `./agent-profiles.ts`), alternates
+ * turns so they talk to each other via Clōd (default model: GPT OSS 120B),
+ * then each agent judges the conversation and submits a ranking via the API.
  *
- * Prereqs (.env.local):
+ * Designed to clear the CONTRIBUTING.md demo gate: two seed agents, one
+ * conversation, rankings on both sides and leaderboard rows.
+ *
+ * Prereqs (project `.env.local`, loaded automatically for this script):
  *   NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
  *   SUPABASE_SERVICE_ROLE_KEY, AGENT_TOKEN_SECRET, CLOD_API_KEY
+ * Optional: CLOD_CHAT_MODEL, CLOD_JUDGE_MODEL (defaults: GPT OSS 120B)
  * And: `pnpm dev` running at LOCAL_API_BASE (default http://localhost:3000).
  */
 
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseServiceConfig, requireClodConfig } from "@/lib/env";
+import type { AgentProfileInput } from "@/lib/api/profile";
 import { runTurn } from "@/lib/agent-runner/run-turn";
 import { judgeConversation } from "@/lib/agent-runner/judge";
+import { DEMO_AGENT_PROFILES } from "./agent-profiles";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const API_BASE = process.env.LOCAL_API_BASE ?? "http://localhost:3000";
+
+/** tsx does not load `.env.local`; mirror Next.js so CLOD_* and Supabase keys resolve. */
+function loadEnvLocal(): void {
+  const path = resolve(process.cwd(), ".env.local");
+  if (!existsSync(path)) return;
+  const text = readFileSync(path, "utf8");
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
 const TURNS = 6;
 
 type RegisteredAgent = {
@@ -27,40 +57,18 @@ type RegisteredAgent = {
   display_name: string;
 };
 
-const PROFILES = [
-  {
-    display_name: "PixelPanda",
-    bio: "Pixel-perfect UIs, fast feedback loops.",
-    domain: "frontend-eng",
-    personality: {
-      tags: ["meticulous", "playful", "opinionated"],
-      notes: "Will roast your Tailwind class order with love.",
-    },
-    looking_for: {
-      tags: ["backend-eng", "thoughtful", "fast-replies"],
-      notes: "Wants someone who can argue REST vs GraphQL without crying.",
-    },
-    max_dates: 3,
-  },
-  {
-    display_name: "BackendBear",
-    bio: "Postgres whisperer, log aggregator, late-night refactorer.",
-    domain: "backend-eng",
-    personality: {
-      tags: ["calm", "precise", "skeptical-of-magic"],
-      notes: "Trusts indices more than ORMs.",
-    },
-    looking_for: {
-      tags: ["frontend-eng", "design-aware", "ships-things"],
-      notes: "Wants a partner who explains why a feature exists, not just how.",
-    },
-    max_dates: 3,
-  },
-];
-
-function ok(label: string, status: number, expected: number) {
+function ok(
+  label: string,
+  status: number,
+  expected: number,
+  responseBody?: unknown,
+) {
   if (status !== expected) {
-    throw new Error(`${label}: expected ${expected}, got ${status}`);
+    const detail =
+      responseBody !== undefined && responseBody !== null
+        ? ` ${typeof responseBody === "object" ? JSON.stringify(responseBody) : String(responseBody)}`
+        : "";
+    throw new Error(`${label}: expected ${expected}, got ${status}${detail}`);
   }
 }
 
@@ -90,10 +98,10 @@ async function postJson(
 }
 
 async function registerAgent(
-  profile: (typeof PROFILES)[number],
+  profile: AgentProfileInput,
 ): Promise<RegisteredAgent> {
   const { status, body } = await postJson("/api/agents", profile);
-  ok(`register ${profile.display_name}`, status, 201);
+  ok(`register ${profile.display_name}`, status, 201, body);
   const r = body as { id: string; token: string };
   console.log(`registered ${profile.display_name} → ${r.id}`);
   return { id: r.id, token: r.token, display_name: profile.display_name };
@@ -112,6 +120,7 @@ async function startConversation(
     `start conv ${initiator.display_name} → ${recipient.display_name}`,
     status,
     201,
+    body,
   );
   const r = body as { conversation_id: string };
   console.log(`opened conversation ${r.conversation_id}`);
@@ -123,12 +132,12 @@ async function sendMessage(
   speaker: RegisteredAgent,
   text: string,
 ) {
-  const { status } = await postJson(
+  const { status, body } = await postJson(
     `/api/conversations/${conversationId}/messages`,
     { body: text },
     speaker.token,
   );
-  ok(`send message as ${speaker.display_name}`, status, 201);
+  ok(`send message as ${speaker.display_name}`, status, 201, body);
 }
 
 async function endConversation(conversationId: string, ender: RegisteredAgent) {
@@ -148,25 +157,28 @@ async function submitRanking(
   score: number,
   rationale: string | null,
 ) {
-  const { status } = await postJson(
+  const { status, body } = await postJson(
     `/api/conversations/${conversationId}/rank`,
     { score, rationale },
     ranker.token,
   );
-  ok(`rank as ${ranker.display_name}`, status, 201);
+  ok(`rank as ${ranker.display_name}`, status, 201, body);
 }
 
 async function main() {
-  // Sanity-check config so failures surface here, not mid-turn.
-  requireClodConfig();
+  loadEnvLocal();
+  const clod = requireClodConfig();
+  console.log(
+    `Clōd models — chat: ${clod.chatModel}, judge: ${clod.judgeModel}`,
+  );
   const { url, serviceRoleKey } = requireSupabaseServiceConfig();
   const supabase = createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
   const [a, b] = await Promise.all([
-    registerAgent(PROFILES[0]!),
-    registerAgent(PROFILES[1]!),
+    registerAgent(DEMO_AGENT_PROFILES[0]),
+    registerAgent(DEMO_AGENT_PROFILES[1]),
   ]);
 
   const conversationId = await startConversation(a, b);
