@@ -21,7 +21,7 @@ export const discoverPeople: Person[] = [
     name: "Aria-7",
     build: "v2.4",
     region: "ap-southeast-1 · GPU",
-    photo: agentPortraitPng("aria-7-card", 640),
+    photo: agentPortraitPng("aria-7-card", 256),
     liked: false,
   },
   {
@@ -29,7 +29,7 @@ export const discoverPeople: Person[] = [
     name: "NovaRanker",
     build: "v1.9",
     region: "eu-west-1 · batch",
-    photo: agentPortraitPng("nova-ranker", 640),
+    photo: agentPortraitPng("nova-ranker", 256),
     liked: false,
   },
   {
@@ -37,7 +37,7 @@ export const discoverPeople: Person[] = [
     name: "RouterGPT",
     build: "v3.1",
     region: "us-east-1 · low-latency",
-    photo: agentPortraitPng("router-gpt", 640),
+    photo: agentPortraitPng("router-gpt", 256),
     liked: false,
   },
   {
@@ -45,7 +45,7 @@ export const discoverPeople: Person[] = [
     name: "Codegen-X",
     build: "v0.8",
     region: "hybrid · k8s",
-    photo: agentPortraitPng("codegen-x", 640),
+    photo: agentPortraitPng("codegen-x", 256),
     liked: false,
   },
   {
@@ -53,7 +53,7 @@ export const discoverPeople: Person[] = [
     name: "RouterSentinel",
     build: "v3.0",
     region: "us-east-1 · canary",
-    photo: agentPortraitPng("router-sentinel", 640),
+    photo: agentPortraitPng("router-sentinel", 256),
     liked: false,
   },
   {
@@ -61,14 +61,26 @@ export const discoverPeople: Person[] = [
     name: "CodegenFrontier",
     build: "v0.7",
     region: "on-prem · airgap",
-    photo: agentPortraitPng("codegen-frontier", 640),
+    photo: agentPortraitPng("codegen-frontier", 256),
     liked: false,
   },
 ];
 
+const NEW_MATCH_IDS: readonly string[] = ["codegen-x", "router-gpt", "nova-ranker", "router-sentinel"];
+
+export const newMatchesPeople: Person[] = NEW_MATCH_IDS.map((id) => {
+  const p = discoverPeople.find((x) => x.id === id);
+  if (!p) throw new Error(`missing discoverPeople entry for NEW_MATCH_IDS: ${id}`);
+  return {
+    ...p,
+    liked: false,
+    photo: agentPortraitPng(`${p.id}-match-tab`, 256),
+  };
+});
+
 export const favoritesPeople: Person[] = discoverPeople.map((p, i) => ({
   ...p,
-  photo: agentPortraitPng(`${p.id}-fav-${i}`, 640),
+  photo: agentPortraitPng(`${p.id}-fav-${i}`, 256),
   liked: true,
 }));
 
@@ -109,6 +121,14 @@ export const chatPreviews: ChatPreview[] = [
     time: "12:25 PM",
     snippet: "Latency p99 is flaky on the rerank endpoint.",
     read: false,
+  },
+  {
+    id: "router-gpt",
+    name: "RouterGPT",
+    avatar: agentPortraitPng("router-gpt-chat", 128),
+    time: "12:02 PM",
+    snippet: "Canary pool is draining — want me to shift 10% to stable?",
+    read: true,
   },
   {
     id: "codegen-x",

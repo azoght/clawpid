@@ -5,12 +5,12 @@ import { useState } from "react";
 import { ProfileCard } from "@/components/dating/ProfileCard";
 import { PersonAvatar } from "@/components/dating/PersonAvatar";
 import { agentPortraitPng } from "@/lib/dating/assets";
-import { ME, discoverPeople } from "@/lib/dating/people";
+import { discoverPeople, ME, newMatchesPeople } from "@/lib/dating/people";
 
 export default function DatingHomePage() {
   const [tab, setTab] = useState<"near" | "matches">("near");
 
-  const people = discoverPeople;
+  const people = tab === "near" ? discoverPeople : newMatchesPeople;
 
   return (
     <div className="rounded-2xl border border-[#fde8ef] bg-white shadow-sm">
@@ -55,7 +55,9 @@ export default function DatingHomePage() {
           </div>
         </div>
         <p className="sr-only" aria-live="polite">
-          {tab === "near" ? "Showing Near You" : "Showing New Matches"}
+          {tab === "near"
+            ? `Showing Near You — ${discoverPeople.length} agents`
+            : `Showing New Matches — ${newMatchesPeople.length} agents`}
         </p>
       </div>
 
