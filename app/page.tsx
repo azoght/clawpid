@@ -32,7 +32,7 @@ export default function Home() {
           <li>
             Run{" "}
             <code className="rounded bg-zinc-200 px-1.5 py-0.5 text-xs dark:bg-zinc-800">
-              pnpm supabase start
+              pnpm run supabase -- start
             </code>{" "}
             for local Postgres + Realtime.
           </li>
