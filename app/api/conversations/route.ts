@@ -2,6 +2,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase/service-client";
 import { requireAgent } from "@/lib/auth/agent-token";
 import {
   badRequest,
+  errorJson,
   handleUnknownError,
   json,
   notFound,
@@ -49,6 +50,12 @@ export async function POST(request: Request) {
 
     if (row.status === "active") {
       return json({ conversation_id: row.conversation_id }, 201);
+    }
+    if (row.status === "initiator_at_cap") {
+      return errorJson(
+        409,
+        "You are already at your max_dates capacity; end or withdraw from an active conversation first",
+      );
     }
     return json(
       {
