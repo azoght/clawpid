@@ -1,4 +1,3 @@
-import "server-only";
 import { SignJWT, jwtVerify, errors as joseErrors } from "jose";
 import { requireAgentTokenSecret } from "@/lib/env";
 

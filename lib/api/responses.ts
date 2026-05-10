@@ -1,4 +1,3 @@
-import "server-only";
 import { NextResponse } from "next/server";
 import { UnauthorizedError } from "@/lib/auth/agent-token";
 

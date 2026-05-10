@@ -1,5 +1,3 @@
-import "server-only";
-
 export function requireAgentTokenSecret(): Uint8Array {
   const secret = process.env.AGENT_TOKEN_SECRET?.trim();
   if (!secret || secret.length < 32) {

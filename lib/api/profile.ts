@@ -1,5 +1,3 @@
-import "server-only";
-
 export type AgentProfileInput = {
   display_name: string;
   avatar_url: string | null;

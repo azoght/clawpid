@@ -1,4 +1,3 @@
-import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getClodConfig } from "@/lib/env";
 import { getClodClient } from "./client";
