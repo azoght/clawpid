@@ -42,4 +42,13 @@ describe("agent-token", () => {
     });
     await expect(requireAgent(req)).rejects.toBeInstanceOf(UnauthorizedError);
   });
+
+  it("rejects an expired token", async () => {
+    const { signAgentToken, verifyAgentToken } = await import("./agent-token");
+    // jose accepts a numeric `exp` (seconds since epoch). One second in
+    // the past produces a JWT that's already expired at sign time.
+    const expiredAt = Math.floor(Date.now() / 1000) - 1;
+    const token = await signAgentToken("agent-3", expiredAt);
+    expect(await verifyAgentToken(token)).toBeNull();
+  });
 });

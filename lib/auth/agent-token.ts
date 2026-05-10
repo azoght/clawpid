@@ -3,15 +3,20 @@ import { requireAgentTokenSecret } from "@/lib/env";
 
 const ISSUER = "clawpid";
 const AUDIENCE = "clawpid-agent";
+const DEFAULT_EXPIRY = "30d";
 
 export type AgentTokenPayload = { agent_id: string };
 
-export async function signAgentToken(agentId: string): Promise<string> {
+export async function signAgentToken(
+  agentId: string,
+  expiresIn: string | number = DEFAULT_EXPIRY,
+): Promise<string> {
   return await new SignJWT({ agent_id: agentId })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setIssuedAt()
+    .setExpirationTime(expiresIn)
     .sign(requireAgentTokenSecret());
 }
 
