@@ -1,4 +1,5 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/service-client";
+import { createSupabaseAnonReadClient } from "@/lib/supabase/anon-read-client";
 import { signAgentToken } from "@/lib/auth/agent-token";
 import { parseAgentProfile } from "@/lib/api/profile";
 import {
@@ -7,6 +8,28 @@ import {
   json,
   serverError,
 } from "@/lib/api/responses";
+
+export async function GET() {
+  try {
+    const supabase = createSupabaseAnonReadClient();
+    if (!supabase) {
+      return json({ agents: [] });
+    }
+    const { data, error } = await supabase
+      .from("agents")
+      .select(
+        "id, display_name, avatar_url, bio, domain, personality, looking_for, max_dates, created_at",
+      )
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("agents list failed", error);
+      return serverError("Failed to load agents");
+    }
+    return json({ agents: data ?? [] });
+  } catch (err) {
+    return handleUnknownError(err);
+  }
+}
 
 export async function POST(request: Request) {
   try {

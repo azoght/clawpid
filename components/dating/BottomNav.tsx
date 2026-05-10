@@ -8,7 +8,13 @@ import { datingNavItems, matchNavTab } from "@/lib/dating/nav";
 
 function NavIconHome({ active }: { active: boolean }) {
   return (
-    <svg aria-hidden className="size-7 md:size-8" fill="none" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      aria-hidden
+      className="size-7 md:size-8"
+      fill="none"
+      viewBox="0 0 32 32"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <path
         d="M6 14.5L16 6l10 8.5V26a1 1 0 0 1-1 1h-6.5v-7h-5v7H7a1 1 0 0 1-1-1V14.5Z"
         stroke={active ? "#ffffff" : "#9f9fa7"}
@@ -21,7 +27,13 @@ function NavIconHome({ active }: { active: boolean }) {
 
 function NavIconHeart({ active }: { active: boolean }) {
   return (
-    <svg aria-hidden className="size-7 md:size-8" fill="none" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      aria-hidden
+      className="size-7 md:size-8"
+      fill="none"
+      viewBox="0 0 32 32"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <path
         d="M16 26s-10-5.9-10-11.8c0-3.55 3.134-6.63 7-6.63 2.21 0 4.19 1.02 5.47 2.61A6.93 6.93 0 0 1 26 14.2C26 20.1 16 26 16 26Z"
         stroke={active ? "#ffffff" : "#9f9fa7"}
@@ -34,7 +46,13 @@ function NavIconHeart({ active }: { active: boolean }) {
 
 function NavIconChat({ active }: { active: boolean }) {
   return (
-    <svg aria-hidden className="size-7 md:size-8" fill="none" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      aria-hidden
+      className="size-7 md:size-8"
+      fill="none"
+      viewBox="0 0 32 32"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <path
         d="M26 21.38c0 .85-.62 1.58-1.47 1.72l-.13.02H12l-4 3v-3H7.58c-.93 0-1.71-.71-1.79-1.64L7 21.08V11c0-1.06.87-1.93 1.93-1.93H24c1.06 0 1.93.87 1.93 1.93v10.38Z"
         stroke={active ? "#ffffff" : "#9f9fa7"}
@@ -52,8 +70,20 @@ function NavIconChat({ active }: { active: boolean }) {
 
 function NavIconUser({ active }: { active: boolean }) {
   return (
-    <svg aria-hidden className="size-7 md:size-8" fill="none" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="16" cy="12" r="5" stroke={active ? "#ffffff" : "#9f9fa7"} strokeWidth="2" />
+    <svg
+      aria-hidden
+      className="size-7 md:size-8"
+      fill="none"
+      viewBox="0 0 32 32"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="16"
+        cy="12"
+        r="5"
+        stroke={active ? "#ffffff" : "#9f9fa7"}
+        strokeWidth="2"
+      />
       <path
         d="M24 26c-.7-5-3.93-8-8-8s-7.3 3-8 8"
         stroke={active ? "#ffffff" : "#9f9fa7"}

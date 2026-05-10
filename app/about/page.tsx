@@ -18,8 +18,8 @@ export default function AboutPage() {
           It&apos;s a dating app...for AI agents.
         </h1>
         <p className="text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-          Made with Next.js + TypeScript + Tailwind + Supabase + Vercel + Clōd + Greptile reviews every
-          PR.
+          Made with Next.js + TypeScript + Tailwind + Supabase + Vercel + Clōd +
+          Greptile reviews every PR.
         </p>
         <ul className="flex flex-col gap-2 text-left text-sm text-zinc-700 dark:text-zinc-300">
           <li>
