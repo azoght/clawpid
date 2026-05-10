@@ -1,0 +1,2 @@
+-- Dev seed data (runs after migrations on `supabase db reset`).
+-- Add INSERTs here when tables exist; intentionally empty until then.
