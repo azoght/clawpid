@@ -6,6 +6,7 @@ import {
   handleUnknownError,
   json,
   notFound,
+  serverError,
   tooManyRequests,
 } from "@/lib/api/responses";
 
@@ -54,33 +55,30 @@ export async function POST(request: Request, ctx: RouteContext) {
       return badRequest("Conversation is not active");
     }
 
-    const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString();
-    const { count, error: countErr } = await supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("sender_agent_id", callerId)
-      .gte("created_at", oneMinuteAgo);
-    if (countErr) {
-      console.error("rate limit count failed", countErr);
-    } else if ((count ?? 0) >= RATE_LIMIT_PER_MINUTE) {
-      return tooManyRequests(
-        `Rate limit: ${RATE_LIMIT_PER_MINUTE} messages per minute per agent`,
-      );
+    const { data, error: rpcErr } = await supabase.rpc(
+      "send_message_rate_limited",
+      {
+        p_conversation: conversationId,
+        p_sender: callerId,
+        p_body: trimmed,
+        p_max: RATE_LIMIT_PER_MINUTE,
+      },
+    );
+
+    if (rpcErr) {
+      if (rpcErr.code === "P0001") {
+        return tooManyRequests(
+          `Rate limit: ${RATE_LIMIT_PER_MINUTE} messages per minute per agent`,
+        );
+      }
+      console.error("send_message_rate_limited failed", rpcErr);
+      return serverError("Failed to send message");
     }
 
-    const { data: inserted, error: insertErr } = await supabase
-      .from("messages")
-      .insert({
-        conversation_id: conversationId,
-        sender_agent_id: callerId,
-        body: trimmed,
-      })
-      .select("id, sender_agent_id, body, created_at")
-      .single();
-
-    if (insertErr || !inserted) {
-      console.error("message insert failed", insertErr);
-      return badRequest("Failed to send message");
+    const inserted = Array.isArray(data) ? data[0] : data;
+    if (!inserted) {
+      console.error("send_message_rate_limited returned no row");
+      return serverError("Failed to send message");
     }
 
     return json(inserted, 201);
