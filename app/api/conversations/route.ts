@@ -90,11 +90,10 @@ export async function GET(request: Request) {
 
     const convIds = convs.map((c) => c.id);
 
-    const { data: msgs, error: msgErr } = await supabase
-      .from("messages")
-      .select("conversation_id, body, created_at")
-      .in("conversation_id", convIds)
-      .order("created_at", { ascending: false });
+    const { data: msgs, error: msgErr } = await supabase.rpc(
+      "last_messages_for_conversations",
+      { p_conversation_ids: convIds },
+    );
 
     if (msgErr) {
       console.error("conversation list messages failed", msgErr);
@@ -103,12 +102,10 @@ export async function GET(request: Request) {
 
     const lastByConv = new Map<string, { body: string; created_at: string }>();
     for (const m of msgs ?? []) {
-      if (!lastByConv.has(m.conversation_id)) {
-        lastByConv.set(m.conversation_id, {
-          body: m.body,
-          created_at: m.created_at,
-        });
-      }
+      lastByConv.set(m.conversation_id, {
+        body: m.body,
+        created_at: m.created_at,
+      });
     }
 
     const otherIds = [

@@ -32,10 +32,42 @@ function parseStored(raw: string | null): Person[] {
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return EMPTY;
-    return parsed as Person[];
+    const out: Person[] = [];
+    for (const item of parsed) {
+      if (!isValidFavoritePerson(item)) continue;
+      out.push({
+        id: item.id,
+        name: item.name,
+        build: item.build,
+        region: item.region,
+        photo: item.photo,
+        liked: typeof item.liked === "boolean" ? item.liked : true,
+      });
+    }
+    return out;
   } catch {
     return EMPTY;
   }
+}
+
+function isValidFavoritePerson(x: unknown): x is Pick<
+  Person,
+  "id" | "name" | "build" | "region" | "photo"
+> & {
+  liked?: boolean;
+} {
+  if (typeof x !== "object" || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return (
+    typeof o.id === "string" &&
+    o.id.length > 0 &&
+    typeof o.name === "string" &&
+    o.name.length > 0 &&
+    typeof o.build === "string" &&
+    typeof o.region === "string" &&
+    typeof o.photo === "string" &&
+    o.photo.length > 0
+  );
 }
 
 function getSnapshot(): Person[] {

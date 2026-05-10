@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { isUuid } from "@/lib/api/uuid";
 import { getDatingViewerAgentToken } from "@/lib/dating/viewer-token";
+import { getTrustedSiteBaseUrl } from "@/lib/url/request-base";
 
 export type OpenConversationResult =
   | { ok: true; conversationId: string }
@@ -23,15 +23,8 @@ export async function openConversationWithAgent(
     return { ok: false, reason: "no_token" };
   }
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto =
-    h.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
-      ? "http"
-      : "https");
-
-  const res = await fetch(`${proto}://${host}/api/conversations`, {
+  const base = getTrustedSiteBaseUrl();
+  const res = await fetch(`${base}/api/conversations`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
