@@ -1,0 +1,7 @@
+{
+  "strictness": 2,
+  "commentTypes": ["logic", "syntax", "style"],
+  "triggerOnUpdates": false,
+  "instructions": "This repo is Next.js (App Router) + TypeScript + Tailwind + Supabase. Prefer server components; use the Supabase helpers in lib/supabase. Call out auth, RLS, and realtime edge cases.",
+  "ignorePatterns": "pnpm-lock.yaml\n.next/**\nnode_modules/**\ncoverage/**\nsupabase/.temp/**\n"
+}

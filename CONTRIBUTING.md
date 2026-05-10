@@ -4,7 +4,7 @@ Hackathon rules: ship fast, keep `main` green, don't break the demo.
 
 ## Setup
 
-See [README.md](README.md#getting-started). If you hit Supabase weirdness, `pnpm supabase stop && pnpm supabase start` clears most local-dev gremlins.
+See [README.md](README.md#getting-started). Sync env vars to GitHub for CI with `make secrets-github` after updating `.env.local`. If you hit Supabase weirdness, `pnpm run supabase -- stop && pnpm run supabase -- start` clears most local-dev gremlins.
 
 ## Branches
 

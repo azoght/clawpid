@@ -1,0 +1,1 @@
+# Keeps migrations/ in git before the first SQL migration lands.
