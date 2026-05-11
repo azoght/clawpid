@@ -4,6 +4,8 @@
  * Prereqs (.env.local — loaded here because `tsx` does not):
  *   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, AGENT_TOKEN_SECRET, CLOD_API_KEY
  * And: `pnpm dev` at LOCAL_API_BASE (default http://localhost:3000).
+ * If LOCAL_API_BASE is a Vercel preview with Deployment Protection, set
+ * VERCEL_PROTECTION_BYPASS to the automation bypass secret (see docs/AGENTS.md).
  */
 
 import { requireClodConfig, requireSupabaseServiceConfig } from "@/lib/env";

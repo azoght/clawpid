@@ -5,6 +5,7 @@ import { requireClodConfig, requireSupabaseServiceConfig } from "@/lib/env";
 import { runTurn } from "@/lib/agent-runner/run-turn";
 import { judgeConversation } from "@/lib/agent-runner/judge";
 import { DEMO_AGENT_PROFILES } from "@/scripts/clod/agent-profiles";
+import { vercelProtectionBypassHeaders } from "@/lib/http/vercel-protection-bypass";
 
 const DEFAULT_TURNS = 6;
 
@@ -60,6 +61,7 @@ async function postJson(
   const res = await fetch(`${apiBase}${path}`, {
     method: "POST",
     headers: {
+      ...vercelProtectionBypassHeaders(),
       "content-type": "application/json",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },

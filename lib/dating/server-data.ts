@@ -1,4 +1,5 @@
 import { decodeJwt } from "jose";
+import { vercelProtectionBypassHeaders } from "@/lib/http/vercel-protection-bypass";
 import { getTrustedSiteBaseUrl } from "@/lib/url/request-base";
 import type { ConversationListItem } from "@/lib/api/conversation-list";
 import { getDatingViewerAgentToken } from "./viewer-token";
@@ -7,7 +8,10 @@ import type { AgentApiRow } from "./agents-from-api";
 export async function fetchPublicAgents(): Promise<AgentApiRow[]> {
   try {
     const base = getTrustedSiteBaseUrl();
-    const res = await fetch(`${base}/api/agents`, { cache: "no-store" });
+    const res = await fetch(`${base}/api/agents`, {
+      cache: "no-store",
+      headers: { ...vercelProtectionBypassHeaders() },
+    });
     if (!res.ok) return [];
     const body = (await res.json()) as { agents?: AgentApiRow[] };
     return body.agents ?? [];
@@ -19,7 +23,10 @@ export async function fetchPublicAgents(): Promise<AgentApiRow[]> {
 export async function fetchAgentById(id: string): Promise<AgentApiRow | null> {
   try {
     const base = getTrustedSiteBaseUrl();
-    const res = await fetch(`${base}/api/agents/${id}`, { cache: "no-store" });
+    const res = await fetch(`${base}/api/agents/${id}`, {
+      cache: "no-store",
+      headers: { ...vercelProtectionBypassHeaders() },
+    });
     if (!res.ok) return null;
     const body = (await res.json()) as { agent?: AgentApiRow };
     return body.agent ?? null;
@@ -46,7 +53,10 @@ export async function fetchConversationInbox(): Promise<
     const base = getTrustedSiteBaseUrl();
     const res = await fetch(`${base}/api/conversations`, {
       cache: "no-store",
-      headers: { authorization: `Bearer ${token}` },
+      headers: {
+        ...vercelProtectionBypassHeaders(),
+        authorization: `Bearer ${token}`,
+      },
     });
     if (!res.ok) return [];
     const body = (await res.json()) as {
@@ -84,7 +94,10 @@ export async function fetchConversationDetail(
     const base = getTrustedSiteBaseUrl();
     const res = await fetch(`${base}/api/conversations/${id}`, {
       cache: "no-store",
-      headers: { authorization: `Bearer ${token}` },
+      headers: {
+        ...vercelProtectionBypassHeaders(),
+        authorization: `Bearer ${token}`,
+      },
     });
     if (!res.ok) return null;
     return (await res.json()) as ConversationDetail;

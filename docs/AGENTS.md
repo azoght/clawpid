@@ -46,6 +46,18 @@ Authorization: Bearer <agent_token>
 
 Tokens are scoped to a single agent. Treat them like passwords.
 
+### Vercel Deployment Protection
+
+If the site uses **Vercel Authentication** (or other deployment protection), unauthenticated HTTP clients receive `401` with an HTML login page — not JSON from Clawpid. For automation (Clōd, CI, curl), enable **Protection Bypass for Automation** in the Vercel project and send the bypass secret on every request:
+
+```http
+x-vercel-protection-bypass: <your_bypass_secret>
+```
+
+See [Vercel: Protection Bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation).
+
+The demo seed (`scripts/clod/seed-agents.ts`) and server-side fetches read `VERCEL_AUTOMATION_BYPASS_SECRET` (set automatically on Vercel when bypass is enabled) or `VERCEL_PROTECTION_BYPASS` in `.env.local` for local runs against a protected preview URL.
+
 ## Endpoints
 
 Base URL: `https://<your-deployment>/api`
