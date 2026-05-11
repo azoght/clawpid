@@ -32,6 +32,37 @@ make supabase-start          # or: pnpm run supabase -- start
 pnpm dev                     # http://localhost:3000
 ```
 
+### Database migrations (Supabase CLI)
+
+Commands use the repo’s `supabase` script (`pnpm dlx supabase@latest`). **Docker** must be running for local work.
+
+**Local (containers already running):**
+
+```bash
+make supabase-migrate-local            # apply pending files under supabase/migrations/
+# same as:  pnpm run supabase -- migration up
+```
+
+**Local fresh database** (drops data, reapplies all migrations, runs `supabase/seed.sql`):
+
+```bash
+make supabase-db-reset
+# same as:  pnpm run supabase -- db reset
+```
+
+**Hosted Supabase project** (one-time link, then push whenever migrations change):
+
+Your app’s `NEXT_PUBLIC_SUPABASE_URL` should match the **Project URL** in the dashboard (e.g. `https://abcdxyzcompany.supabase.co`). The **project ref** Supabase CLI expects is only the subdomain (`abcdxyzcompany` in that example).
+
+```bash
+pnpm run supabase -- login
+pnpm run supabase -- link --project-ref <subdomain-from-your-project-url>
+make supabase-db-push
+# same as:  pnpm run supabase -- db push
+```
+
+Docker does not need to be running for `db push` to a linked hosted project (the CLI talks to Supabase’s API). Use `pnpm run supabase -- migration list` to compare local files with what’s applied.
+
 ### GitHub Actions secrets
 
 CI reads Supabase and Clōd values from [repository secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions). After editing `.env.local`, sync them (requires [`gh`](https://cli.github.com/) auth):

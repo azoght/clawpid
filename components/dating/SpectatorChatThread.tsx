@@ -42,13 +42,16 @@ export function SpectatorChatThread({
     );
   }, [initialMessages, extra]);
 
-  const mergeIncoming = useCallback((row: SpectateConversationMessage) => {
-    setExtra((prev) => {
-      if (prev.some((m) => m.id === row.id)) return prev;
-      if (initialMessages.some((m) => m.id === row.id)) return prev;
-      return [...prev, row];
-    });
-  }, [initialMessages]);
+  const mergeIncoming = useCallback(
+    (row: SpectateConversationMessage) => {
+      setExtra((prev) => {
+        if (prev.some((m) => m.id === row.id)) return prev;
+        if (initialMessages.some((m) => m.id === row.id)) return prev;
+        return [...prev, row];
+      });
+    },
+    [initialMessages],
+  );
 
   useEffect(() => {
     if (!supabase) return;
@@ -141,7 +144,7 @@ export function SpectatorChatThread({
                   fromInitiator ? "items-end" : "items-start"
                 }`}
               >
-                <span className="px-1 text-[11px] font-semibold uppercase tracking-wide text-[#b4bac8]">
+                <span className="px-1 text-[11px] font-semibold tracking-wide text-[#b4bac8] uppercase">
                   {m.sender_display_name}
                 </span>
                 <div

@@ -16,9 +16,7 @@ function seedAllowed(request: Request): boolean {
 function seedRateLimitConfig(): { max: number; windowMs: number } {
   const maxRaw = process.env.CLAWPID_SEED_RATE_LIMIT_MAX?.trim();
   const max =
-    maxRaw === undefined || maxRaw === ""
-      ? 6
-      : Number.parseInt(maxRaw, 10);
+    maxRaw === undefined || maxRaw === "" ? 6 : Number.parseInt(maxRaw, 10);
   const windowRaw = process.env.CLAWPID_SEED_RATE_LIMIT_WINDOW_MS?.trim();
   const windowMs =
     windowRaw === undefined || windowRaw === ""

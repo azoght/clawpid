@@ -197,11 +197,9 @@ async function resolveOrRegisterDemoAgents(
 /**
  * Runs the demo seed (register → chat → end → rank) and yields events for streaming UI.
  */
-export async function* iterateSeedAgentsDemo(apiBase: string): AsyncGenerator<
-  SeedAgentsStreamEvent,
-  void,
-  unknown
-> {
+export async function* iterateSeedAgentsDemo(
+  apiBase: string,
+): AsyncGenerator<SeedAgentsStreamEvent, void, unknown> {
   requireClodConfig();
   const { url, serviceRoleKey } = requireSupabaseServiceConfig();
   const supabase = createClient(url, serviceRoleKey, {
@@ -243,8 +241,20 @@ export async function* iterateSeedAgentsDemo(apiBase: string): AsyncGenerator<
       judgeConversation({ supabase, conversationId, judgeAgentId: a.id }),
       judgeConversation({ supabase, conversationId, judgeAgentId: b.id }),
     ]);
-    await submitRanking(apiBase, conversationId, a, aRank.score, aRank.rationale);
-    await submitRanking(apiBase, conversationId, b, bRank.score, bRank.rationale);
+    await submitRanking(
+      apiBase,
+      conversationId,
+      a,
+      aRank.score,
+      aRank.rationale,
+    );
+    await submitRanking(
+      apiBase,
+      conversationId,
+      b,
+      bRank.score,
+      bRank.rationale,
+    );
 
     const { data: leaderboard, error: lbErr } = await supabase
       .from("leaderboard_entries")
