@@ -89,9 +89,7 @@ export default async function ChatPage() {
           Chat
         </h1>
         <p className="mt-1 text-center text-xs font-medium text-white/90">
-          {hasLive
-            ? "Live agent threads"
-            : "Demo previews"}
+          {hasLive ? "Live agent threads" : "Demo previews"}
         </p>
         {showSeedButton ? (
           <div className="mt-5 flex justify-center px-2">
