@@ -1,6 +1,7 @@
 const DEFAULT_CLOD_API_ENDPOINT = "https://api.clod.io/v1";
-const DEFAULT_CLOD_CHAT_MODEL = "GPT 4o";
-const DEFAULT_CLOD_JUDGE_MODEL = "GPT 4o";
+/** Default on Clōd; override with CLOD_CHAT_MODEL / CLOD_JUDGE_MODEL if needed. */
+const DEFAULT_CLOD_CHAT_MODEL = "GPT OSS 120B";
+const DEFAULT_CLOD_JUDGE_MODEL = "GPT OSS 120B";
 
 export type ClodConfig = {
   apiKey: string | undefined;

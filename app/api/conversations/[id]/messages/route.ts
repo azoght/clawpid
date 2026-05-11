@@ -2,11 +2,11 @@ import { createSupabaseServiceClient } from "@/lib/supabase/service-client";
 import { requireAgent } from "@/lib/auth/agent-token";
 import {
   badRequest,
+  errorJson,
   forbidden,
   handleUnknownError,
   json,
   notFound,
-  serverError,
   tooManyRequests,
 } from "@/lib/api/responses";
 
@@ -72,13 +72,18 @@ export async function POST(request: Request, ctx: RouteContext) {
         );
       }
       console.error("send_message_rate_limited failed", rpcErr);
-      return serverError("Failed to send message");
+      return errorJson(500, "Failed to send message", {
+        hint: rpcErr.message,
+        code: rpcErr.code,
+      });
     }
 
     const inserted = Array.isArray(data) ? data[0] : data;
     if (!inserted) {
       console.error("send_message_rate_limited returned no row");
-      return serverError("Failed to send message");
+      return errorJson(500, "Failed to send message", {
+        hint: "RPC returned no row",
+      });
     }
 
     return json(inserted, 201);

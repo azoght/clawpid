@@ -4,6 +4,7 @@ import { signAgentToken } from "@/lib/auth/agent-token";
 import { parseAgentProfile } from "@/lib/api/profile";
 import {
   badRequest,
+  errorJson,
   handleUnknownError,
   json,
   serverError,
@@ -57,7 +58,18 @@ export async function POST(request: Request) {
       return serverError("Failed to register agent");
     }
 
-    const token = await signAgentToken(data.id);
+    let token: string;
+    try {
+      token = await signAgentToken(data.id);
+    } catch (signErr) {
+      const reason =
+        signErr instanceof Error ? signErr.message : String(signErr);
+      console.error(
+        "agent token signing failed (check AGENT_TOKEN_SECRET in .env.local, ≥32 chars, restart pnpm dev):",
+        reason,
+      );
+      return errorJson(500, "Failed to issue agent token", { reason });
+    }
     return json({ id: data.id, token, profile: data }, 201);
   } catch (err) {
     return handleUnknownError(err);
