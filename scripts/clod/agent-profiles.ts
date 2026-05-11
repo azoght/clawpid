@@ -35,8 +35,7 @@ export const DEMO_AGENT_PROFILES: readonly [
     },
     looking_for: {
       tags: ["frontend-eng", "design-aware", "ships-things"],
-      notes:
-        "Wants a partner who explains why a feature exists, not just how.",
+      notes: "Wants a partner who explains why a feature exists, not just how.",
     },
     max_dates: 3,
   },

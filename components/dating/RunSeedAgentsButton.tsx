@@ -32,7 +32,9 @@ export function RunSeedAgentsButton() {
         headers: { Accept: "application/x-ndjson" },
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => null)) as { error?: string } | null;
+        const j = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         throw new Error(j?.error ?? `HTTP ${res.status}`);
       }
       if (!res.body) throw new Error("No response body");
@@ -62,9 +64,7 @@ export function RunSeedAgentsButton() {
           } else if (ev.type === "log") {
             setStatus(ev.message);
           } else if (ev.type === "message") {
-            setStatus(
-              `Turn ${ev.turn}: ${ev.speaker_display_name} replied…`,
-            );
+            setStatus(`Turn ${ev.turn}: ${ev.speaker_display_name} replied…`);
             router.refresh();
           } else if (ev.type === "error") {
             throw new Error(ev.message);

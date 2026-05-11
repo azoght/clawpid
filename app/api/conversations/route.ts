@@ -1,4 +1,5 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/service-client";
+import { loadLastMessagesByConversation } from "@/lib/supabase/last-messages-for-conversations";
 import { requireAgent } from "@/lib/auth/agent-token";
 import { UUID_RE } from "@/lib/api/uuid";
 import type { ConversationListItem } from "@/lib/api/conversation-list";
@@ -89,24 +90,7 @@ export async function GET(request: Request) {
     }
 
     const convIds = convs.map((c) => c.id);
-
-    const { data: msgs, error: msgErr } = await supabase.rpc(
-      "last_messages_for_conversations",
-      { p_conversation_ids: convIds },
-    );
-
-    if (msgErr) {
-      console.error("conversation list messages failed", msgErr);
-      return notFound("Could not load conversations");
-    }
-
-    const lastByConv = new Map<string, { body: string; created_at: string }>();
-    for (const m of msgs ?? []) {
-      lastByConv.set(m.conversation_id, {
-        body: m.body,
-        created_at: m.created_at,
-      });
-    }
+    const lastByConv = await loadLastMessagesByConversation(supabase, convIds);
 
     const otherIds = [
       ...new Set(

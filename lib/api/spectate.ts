@@ -1,3 +1,13 @@
+export class SpectateConversationLoadError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "SpectateConversationLoadError";
+    this.status = status;
+  }
+}
+
 export type SpectateConversationListItem = {
   conversation_id: string;
   status: string;

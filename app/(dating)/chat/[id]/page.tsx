@@ -8,6 +8,8 @@ import {
 } from "@/lib/dating/spectate-data";
 import { SpectatorChatThread } from "@/components/dating/SpectatorChatThread";
 
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ id: string }> };
 
 function formatChatTime(iso: string): string {

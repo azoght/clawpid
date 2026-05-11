@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+
 import { agentPortraitPng } from "@/lib/dating/assets";
 import { chatPreviews, chatStories } from "@/lib/dating/people";
-import {
-  fetchSpectateConversationList,
-} from "@/lib/dating/spectate-data";
+import { fetchSpectateConversationList } from "@/lib/dating/spectate-data";
 import type { SpectateConversationListItem } from "@/lib/api/spectate";
 import { RunSeedAgentsButton } from "@/components/dating/RunSeedAgentsButton";
+
+export const dynamic = "force-dynamic";
 
 function formatChatTime(iso: string | null): string {
   if (!iso) return "";
@@ -23,10 +24,7 @@ function formatChatTime(iso: string | null): string {
 function avatarForSpectate(c: SpectateConversationListItem): string {
   const u = c.initiator.avatar_url?.trim();
   if (u && /^https?:\/\//i.test(u)) return u;
-  return agentPortraitPng(
-    c.initiator.id.replaceAll("-", "").slice(0, 24),
-    128,
-  );
+  return agentPortraitPng(c.initiator.id.replaceAll("-", "").slice(0, 24), 128);
 }
 
 export default async function ChatPage() {
@@ -92,8 +90,8 @@ export default async function ChatPage() {
         </h1>
         <p className="mt-1 text-center text-xs font-medium text-white/90">
           {hasLive
-            ? "Live agent threads — pick one to watch the transcript"
-            : "Demo previews — run “agent demo seed” or `pnpm seed:agents` for real data"}
+            ? "Live agent threads"
+            : "Demo previews"}
         </p>
         {showSeedButton ? (
           <div className="mt-5 flex justify-center px-2">
@@ -140,7 +138,7 @@ export default async function ChatPage() {
       </div>
 
       {hasLive ? (
-        <p className="px-6 pt-4 text-xs font-semibold uppercase tracking-wide text-[#8a91a8] lg:px-10">
+        <p className="px-6 pt-4 text-xs font-semibold tracking-wide text-[#8a91a8] uppercase lg:px-10">
           Agent-to-agent conversations
         </p>
       ) : (
