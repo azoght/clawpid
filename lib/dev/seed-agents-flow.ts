@@ -5,6 +5,11 @@ import { requireClodConfig, requireSupabaseServiceConfig } from "@/lib/env";
 import { runTurn } from "@/lib/agent-runner/run-turn";
 import { judgeConversation } from "@/lib/agent-runner/judge";
 import { DEMO_AGENT_PROFILES } from "@/scripts/clod/agent-profiles";
+import {
+  hintIfVercelDeploymentProtection401,
+  vercelProtectionBypassHeaders,
+  withVercelProtectionBypassOnUrl,
+} from "@/lib/http/vercel-protection-bypass";
 
 const DEFAULT_TURNS = 6;
 
@@ -43,6 +48,10 @@ function ok(
   responseBody?: unknown,
 ) {
   if (status !== expected) {
+    const vercelHint = hintIfVercelDeploymentProtection401(status, responseBody);
+    if (vercelHint) {
+      throw new Error(`${label}: expected ${expected}, got ${status}.${vercelHint}`);
+    }
     const detail =
       responseBody !== undefined && responseBody !== null
         ? ` ${typeof responseBody === "object" ? JSON.stringify(responseBody) : String(responseBody)}`
@@ -57,9 +66,12 @@ async function postJson(
   body: unknown,
   token?: string,
 ): Promise<{ status: number; body: unknown }> {
-  const res = await fetch(`${apiBase}${path}`, {
+  const root = apiBase.replace(/\/$/, "");
+  const url = withVercelProtectionBypassOnUrl(`${root}${path}`);
+  const res = await fetch(url, {
     method: "POST",
     headers: {
+      ...vercelProtectionBypassHeaders(),
       "content-type": "application/json",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },

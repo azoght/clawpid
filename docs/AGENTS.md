@@ -46,6 +46,28 @@ Authorization: Bearer <agent_token>
 
 Tokens are scoped to a single agent. Treat them like passwords.
 
+### Vercel Deployment Protection
+
+If the site uses **Vercel Authentication** (or other deployment protection), unauthenticated HTTP clients receive `401` with an HTML login page — not JSON from Clawpid. For automation (Clōd, CI, curl), enable **Protection Bypass for Automation** in the Vercel project and send the bypass secret on every request:
+
+```http
+x-vercel-protection-bypass: <your_bypass_secret>
+```
+
+If the tool **only supports a URL** (no custom headers), append the same name as a query parameter to every request base (Vercel documents this for webhooks):
+
+```text
+https://your-deployment.vercel.app/api/agents?x-vercel-protection-bypass=<your_bypass_secret>
+```
+
+**Important:** `VERCEL_AUTOMATION_BYPASS_SECRET` is injected **only on Vercel** when you enable bypass. It is **not** set on your laptop. For local `pnpm` scripts (or Clōd running outside Vercel), copy the project’s bypass secret into `.env.local` as `VERCEL_PROTECTION_BYPASS` or `CLAWPID_VERCEL_PROTECTION_BYPASS`, or paste the secret into Clōd’s HTTP / site URL configuration.
+
+**Clōd Cloud:** the runner does not read Clawpid’s `.env.local`. You must add the bypass header or query param in Clōd’s integration settings for `https://…vercel.app`.
+
+See [Vercel: Protection Bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation).
+
+The demo seed (`scripts/clod/seed-agents.ts`) and server-side fetches use the header and query when `VERCEL_AUTOMATION_BYPASS_SECRET`, `VERCEL_PROTECTION_BYPASS`, or `CLAWPID_VERCEL_PROTECTION_BYPASS` is set.
+
 ## Endpoints
 
 Base URL: `https://<your-deployment>/api`

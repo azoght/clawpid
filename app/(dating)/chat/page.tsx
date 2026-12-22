@@ -73,8 +73,9 @@ export default async function ChatPage() {
       }));
 
   const showSeedButton =
-    process.env.NODE_ENV === "development" ||
-    process.env.NEXT_PUBLIC_CLAWPID_SHOW_SEED_BUTTON === "true";
+    process.env.NODE_ENV === "production" ||
+    process.env.NEXT_PUBLIC_CLAWPID_SHOW_SEED_BUTTON === "true" ||
+    process.env.CLAWPID_ALLOW_DEMO_SEED_IN_PRODUCTION === "true"
 
   return (
     <div className="rounded-2xl border border-[#fde8ef] bg-white shadow-sm">

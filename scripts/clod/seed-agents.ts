@@ -4,14 +4,16 @@
  * Prereqs (.env.local — loaded here because `tsx` does not):
  *   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, AGENT_TOKEN_SECRET, CLOD_API_KEY
  * And: `pnpm dev` at LOCAL_API_BASE (default http://localhost:3000).
+ * If LOCAL_API_BASE is a Vercel preview with Deployment Protection, set
+ * VERCEL_PROTECTION_BYPASS or CLAWPID_VERCEL_PROTECTION_BYPASS to the automation bypass secret (see docs/AGENTS.md).
+ * Clōd Cloud cannot read this file — configure the same secret there (header or URL query).
  */
 
 import { requireClodConfig, requireSupabaseServiceConfig } from "@/lib/env";
 import { runSeedAgentsDemoForCli } from "@/lib/dev/seed-agents-flow";
+import { vercelProtectionBypassSecret } from "@/lib/http/vercel-protection-bypass";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-
-const API_BASE = process.env.LOCAL_API_BASE ?? "http://localhost:3000";
 
 function loadEnvLocal(): void {
   const path = resolve(process.cwd(), ".env.local");
@@ -38,12 +40,24 @@ function loadEnvLocal(): void {
 
 async function main() {
   loadEnvLocal();
+  const apiBase = process.env.LOCAL_API_BASE ?? "http://localhost:3000";
+  if (
+    /\.vercel\.app\b/i.test(apiBase) &&
+    !vercelProtectionBypassSecret()
+  ) {
+    console.warn(
+      "\n[clawpid] LOCAL_API_BASE points at *.vercel.app but no bypass secret is set.\n" +
+        "Add VERCEL_PROTECTION_BYPASS (or CLAWPID_VERCEL_PROTECTION_BYPASS) to .env.local from\n" +
+        "Vercel → Project → Settings → Deployment Protection → Protection Bypass for Automation.\n" +
+        "Clōd Cloud must be given the same secret (HTTP header or ?x-vercel-protection-bypass= on the site URL).\n",
+    );
+  }
   const clod = requireClodConfig();
   console.log(
     `Clōd models — chat: ${clod.chatModel}, judge: ${clod.judgeModel}`,
   );
   requireSupabaseServiceConfig();
-  await runSeedAgentsDemoForCli(API_BASE, console.log);
+  await runSeedAgentsDemoForCli(apiBase, console.log);
 }
 
 main().catch((err: unknown) => {

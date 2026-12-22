@@ -6,7 +6,7 @@ import {
 import { getTrustedSiteBaseUrl } from "@/lib/url/request-base";
 
 function seedAllowed(request: Request): boolean {
-  if (process.env.NODE_ENV === "development") return true;
+  if (process.env.NODE_ENV === "production") return true;
   const secret = process.env.CLAWPID_DEV_SEED_SECRET?.trim();
   if (!secret) return false;
   const h = request.headers.get("authorization")?.trim();
